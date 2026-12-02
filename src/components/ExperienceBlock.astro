@@ -1,0 +1,41 @@
+---
+import Status from './Status.astro';
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'experience'>; level?: 'h2' | 'h3' }
+const { entry, level = 'h3' } = Astro.props;
+const H = level;
+const e = entry.data;
+const approved = e.projects.filter((p) => p.publicApproved);
+const year = (d?: Date) => (d ? String(d.getUTCFullYear()) : null);
+const period = e.start ? `${year(e.start)}–${e.end ? year(e.end) : 'present'}` : null;
+---
+<div class="exp">
+  <div>
+    <p class="entry-id"><span class="ref">{entry.id}</span> {e.current && <Status value="current" />}</p>
+    <H class="name">{e.company}</H>
+    <p class="role">{e.role}</p>
+  </div>
+  <div>
+    <p class="read">{e.summary}</p>
+    <table class="spec">
+      <tr><th scope="row">Areas</th><td>{e.areas.join(' · ')}</td></tr>
+      <tr><th scope="row">Stack</th><td>{e.stack.join(', ')}</td></tr>
+      {period && <tr><th scope="row">Period</th><td>{period}</td></tr>}
+    </table>
+    {approved.length > 0 && (
+      <ul class="pro">
+        {approved.map((p) => <li><span class="ref">{p.code}</span> <strong>{p.title}</strong>{p.summary && <span>. {p.summary}</span>}</li>)}
+      </ul>
+    )}
+  </div>
+</div>
+
+<style>
+  .exp { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: clamp(20px, 4vw, 64px); }
+  .entry-id { margin: 0 0 8px; display: flex; gap: 12px; align-items: center; font-size: 0.875rem; }
+  .name { font: 700 1.375rem/1.2 var(--f-tech); letter-spacing: -0.01em; }
+  .role { margin-top: 4px; font: 400 1rem var(--f-tech); color: var(--soft); }
+  .spec { margin-top: calc(var(--u) * 2.5); }
+  .pro { list-style: none; padding: 0; margin-top: calc(var(--u) * 3); display: grid; gap: 8px; }
+  @media (max-width: 900px) { .exp { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sheet from '../../components/Sheet.astro';
+import Status from '../../components/Status.astro';
+import { getLab } from '../../lib/content';
+import { DISCIPLINE, fmtDate } from '../../lib/labels';
+
+export async function getStaticPaths() {
+  const all = await getLab();
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, newer: all[i - 1] ?? null, older: all[i + 1] ?? null } }));
+}
+const { entry, newer, older } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body && entry.body.trim());
+const lists = [['Problems', d.problems], ['Learnings', d.learnings], ['Next steps', d.next]].filter(([, v]) => v && v.length) as [string, string[]][];
+---
+<BaseLayout title={`${d.title} (${d.id})`} current="/lab" description={d.objective ?? `${d.id}: ${d.title}`}>
+  <div class="sheets">
+    <Sheet labelledby="h" title={`${d.id} · ${DISCIPLINE[d.discipline]}`}>
+      <p class="entry-id"><span class="ref">{d.id}</span> <span class="tech">{d.date ? fmtDate(d.date) : 'Not started'}</span> <span class="tech">{DISCIPLINE[d.discipline]}</span> <Status value={d.status} /></p>
+      <h1 id="h" class="page-h">{d.title}</h1>
+      {d.objective && <section class="block"><h2 class="block-h">Objective</h2><p class="read">{d.objective}</p></section>}
+      {d.components?.length && (
+        <section class="block"><h2 class="block-h">Components</h2>
+          <table class="grid-table bom"><thead><tr><th scope="col" class="num">Qty</th><th scope="col">Part</th><th scope="col">Note</th></tr></thead>
+            <tbody>{d.components.map((c) => <tr><td class="num">{c.qty ?? '—'}</td><td>{c.part}</td><td>{c.note ?? ''}</td></tr>)}</tbody></table>
+        </section>
+      )}
+      {hasBody && <div class="prose"><Content /></div>}
+      {d.results && <section class="block"><h2 class="block-h">Results</h2><p class="read">{d.results}</p></section>}
+      {lists.map(([h, items]) => <section class="block"><h2 class="block-h">{h}</h2><ul class="read">{items.map((t) => <li>{t}</li>)}</ul></section>)}
+      {d.status === 'planned' && !hasBody && <p class="note block">This experiment is planned and has not started. It will gain an objective, a parts list, a log, measurements and photos as the work happens.</p>}
+      {d.updated && <p class="rev tech">Revision: updated {fmtDate(d.updated)}</p>}
+      <nav class="pager" aria-label="Other lab entries">
+        {newer ? <a href={`/lab/${newer.id}`}>← {newer.data.id}</a> : <span></span>}
+        <a href="/lab">Lab log</a>
+        {older ? <a href={`/lab/${older.id}`}>{older.data.id} →</a> : <span></span>}
+      </nav>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .entry-id { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 0.875rem; margin-bottom: 10px; color: var(--soft); }
+  .entry-id .ref { color: var(--ink); }
+  .page-h { font-size: clamp(2rem, 4.6vw, 3.4rem); max-width: 22ch; }
+  .block { margin-top: calc(var(--u) * 5); }
+  .block-h { font-size: 1.125rem; margin-bottom: 10px; }
+  .bom { max-width: 720px; }
+  .prose { margin-top: calc(var(--u) * 5); max-width: var(--measure); }
+  .rev { margin-top: calc(var(--u) * 4); font-size: 0.8125rem; color: var(--soft); }
+  .pager { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: calc(var(--u) * 7); padding-top: 16px; border-top: 1px solid var(--rule); font: 400 0.9375rem var(--f-tech); }
+</style>

@@ -1,0 +1,11 @@
+---
+// Short links to the CV: /cv → English, /cv/es → Spanish. Generated only for PDFs that exist.
+import { availableCv } from '../../lib/cv';
+export function getStaticPaths() {
+  return availableCv().map(({ lang, href }) => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { href } }));
+}
+const { href } = Astro.props;
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content={`0; url=${href}`}><link rel="canonical" href={href}><meta name="robots" content="noindex"><title>CV</title></head>
+<body><a href={href}>Download the CV (PDF)</a></body></html>

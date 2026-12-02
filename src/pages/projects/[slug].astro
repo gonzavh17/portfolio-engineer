@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sheet from '../../components/Sheet.astro';
+import Status from '../../components/Status.astro';
+import ProjectSketch from '../../components/ProjectSketch.astro';
+import { getProjects } from '../../lib/content';
+import { CATEGORY, fmtDate } from '../../lib/labels';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null } }));
+}
+const { entry, prev, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body && entry.body.trim());
+const rows = [
+  ['Category', CATEGORY[d.category] + (d.openSource ? ' · open source' : '')],
+  d.role && ['Role', d.role],
+  d.started && ['Started', fmtDate(d.started)],
+  d.stack?.length && ['Stack', d.stack.join(', ')],
+  d.license && ['License', d.license],
+].filter(Boolean) as [string, string][];
+---
+<BaseLayout title={`${d.title} (${d.id})`} current="/projects" description={d.summary}>
+  <div class="sheets">
+    <Sheet labelledby="h" title={`${d.id} · ${d.title}`}>
+      <p class="entry-id"><span class="ref">{d.id}</span> <Status value={d.status} /></p>
+      <h1 id="h" class="page-h">{d.title}</h1>
+      <p class="summary">{d.summary}</p>
+      <div class="cols">
+        <div class="main">
+        <table class="spec">
+          {rows.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+          {d.repo && <tr><th scope="row">Repository</th><td><a href={d.repo}>{d.repo.replace(/^https?:\/\//, '')}</a></td></tr>}
+          {d.demo && <tr><th scope="row">Demo</th><td><a href={d.demo}>{d.demo.replace(/^https?:\/\//, '')}</a></td></tr>}
+          {d.problem && <tr><th scope="row">Problem</th><td>{d.problem}</td></tr>}
+        </table>
+        {hasBody ? <div class="prose"><Content /></div> : <p class="note gap">The full write-up (problem, approach, technical decisions and screenshots) has not been published yet.</p>}
+        </div>
+        {d.sketch && <figure class="fig"><ProjectSketch kind={d.sketch} /><figcaption><span class="ref">Fig. 1</span> Concept sketch from the summary above, to be replaced by the real architecture.</figcaption></figure>}
+      </div>
+      <nav class="pager" aria-label="Other projects">
+        {prev ? <a href={`/projects/${prev.id}`}>← {prev.data.title}</a> : <span></span>}
+        <a href="/projects">All projects</a>
+        {next ? <a href={`/projects/${next.id}`}>{next.data.title} →</a> : <span></span>}
+      </nav>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .entry-id { display: flex; gap: 12px; align-items: center; font-size: 0.875rem; margin-bottom: 10px; }
+  .page-h { font-size: clamp(2.25rem, 4.2vw, 3.25rem); }
+  .summary { margin-top: 12px; font-size: clamp(1.125rem, 1.6vw, 1.35rem); max-width: 50ch; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); margin-top: calc(var(--u) * 3); align-items: start; }
+  /* Keep the whole sheet within one screen on desktop: the sketch yields height first. */
+  .fig :global(.sketch) { max-height: 34vh; }
+  .fig figcaption { margin-top: 8px; font: 400 0.8125rem/1.45 var(--f-tech); color: var(--soft); }
+  .fig .ref { color: var(--ink); font-weight: 700; margin-right: 6px; }
+  .gap { margin-top: calc(var(--u) * 4); }
+  .prose { margin-top: calc(var(--u) * 3); max-width: var(--measure); }
+  .prose :global(p + p) { margin-top: 12px; }
+  .pager { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: calc(var(--u) * 3); padding-top: 14px; border-top: 1px solid var(--rule); font: 400 0.9375rem var(--f-tech); }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+</style>

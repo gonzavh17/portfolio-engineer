@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sheet from '../../components/Sheet.astro';
+import ProjectDetails from '../../components/ProjectDetails.astro';
+import ProjectsTable from '../../components/ProjectsTable.astro';
+import { getProjects } from '../../lib/content';
+const projects = await getProjects();
+---
+<BaseLayout title="Projects" current="/projects" description="Projects by Gonzalo Asis: open-source tools and infrastructure for AI agents.">
+  <div class="sheets">
+    <Sheet labelledby="h" title="Projects" sheet={[1, 1]}>
+      <h1 id="h" class="page-h">Projects</h1>
+      <ProjectDetails items={projects} level="h2" />
+      <div class="gap"><ProjectsTable items={projects} /></div>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .page-h { font-size: clamp(2.25rem, 5vw, 3.75rem); margin-bottom: calc(var(--u) * 5); }
+  .gap { margin-top: calc(var(--u) * 6); }
+</style>

@@ -1,0 +1,28 @@
+---
+import ProjectSketch from './ProjectSketch.astro';
+import type { CollectionEntry } from 'astro:content';
+interface Props { items: CollectionEntry<'projects'>[]; level?: 'h2' | 'h3' }
+const { items, level = 'h3' } = Astro.props;
+const H = level;
+---
+<div class="details">
+  {items.map((p, i) => (
+    <article class:list={['detail', i === 0 && 'detail--lg']}>
+      {p.data.sketch && <ProjectSketch kind={p.data.sketch} />}
+      <p class="detail-label"><span class="ref">Detail {p.data.id}</span> concept sketch</p>
+      <H class="name"><a href={`/projects/${p.id}`}>{p.data.title}</a></H>
+      <p class="read">{p.data.summary}</p>
+    </article>
+  ))}
+</div>
+<style>
+  .details { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: clamp(20px, 3vw, 40px); align-items: end; }
+  .detail-label { margin: 8px 0 10px; font: 400 0.75rem/1.4 var(--f-tech); color: var(--soft); }
+  .detail-label .ref { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; margin-right: 4px; }
+  .name { font: 700 1.375rem/1.2 var(--f-tech); letter-spacing: -0.01em; }
+  .name a { text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .name a:hover { text-decoration: underline; text-decoration-color: var(--mark); } }
+  .read { margin-top: 6px; }
+  @media (max-width: 900px) { .details { grid-template-columns: 1fr 1fr; } .detail--lg { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .details { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,141 @@
+/* Engineering Lab · design tokens and base styles.
+   Graphic language: an engineering drawing set (sheet frame, zone strip, title block,
+   orthographic views, dimensions, parts list, revision table).
+   Organization: cabinet-style IDs (EXP / PRJ / LAB), statuses and categories. See DESIGN.md. */
+@layer reset, base, components, pages;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, figure, ul, ol { margin: 0; }
+  img, svg { max-width: 100%; }
+}
+
+:root {
+  --paper: #f1f2ee;     /* cool drafting white */
+  --sheet: #f8f8f5;
+  --ink: #1b1d1f;
+  --line: #2a2d30;
+  --faint: #8b9095;     /* lines only, never text */
+  --note: #5a5f64;      /* small annotation text, ≥ 5.9:1 on sheet */
+  --soft: #4d5257;      /* secondary text */
+  --rule: #c9ccc8;
+  --mark: #2457c5;      /* the single accent: engineering blue */
+  --live: #2f7d4f;
+
+  --f-tech: 'B612', 'DejaVu Sans', sans-serif;
+  --f-read: 'Source Serif 4 Variable', Georgia, serif;
+
+  --u: 8px;
+  --margin: clamp(12px, 3vw, 40px);
+  --pad: clamp(20px, 4vw, 56px);
+  --measure: 66ch;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+/* Dark mode: same drawing, graphite sheet. Follows the system unless the toggle set one.
+   Accent lifted to keep contrast on dark (#7ea2ff on --sheet ≈ 7:1). */
+:root[data-theme='dark'] {
+  --paper: #121416;
+  --sheet: #181a1d;
+  --ink: #e2e4e1;
+  --line: #9aa0a5;
+  --faint: #5d6368;
+  --note: #a6abaf;
+  --soft: #b7bbbe;
+  --rule: #33373b;
+  --mark: #7ea2ff;
+  --live: #57b07e;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  --paper: #121416;
+  --sheet: #181a1d;
+  --ink: #e2e4e1;
+  --line: #9aa0a5;
+  --faint: #5d6368;
+  --note: #a6abaf;
+  --soft: #b7bbbe;
+  --rule: #33373b;
+  --mark: #7ea2ff;
+  --live: #57b07e;
+  color-scheme: dark;
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--f-read); -webkit-font-smoothing: antialiased; }
+  p, h1, h2, h3, li, figcaption { text-wrap: pretty; }
+  ::selection { background: var(--mark); color: var(--sheet); }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+  a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+  @media (hover: hover) and (pointer: fine) { a:hover { text-decoration-color: var(--mark); } }
+  h1 { font: 700 clamp(2.9rem, 8.2vw, 7.25rem)/0.92 var(--f-tech); letter-spacing: -0.035em; }
+  h2 { font: 700 clamp(1.75rem, 3.4vw, 2.6rem)/1.05 var(--f-tech); letter-spacing: -0.02em; }
+  h3 { font: 700 1.375rem/1.2 var(--f-tech); letter-spacing: -0.01em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ref { font-family: var(--f-tech); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .read { max-width: var(--measure); }
+  .tech { font-family: var(--f-tech); }
+  .note { color: var(--soft); font-size: 0.9375rem; max-width: 62ch; }
+}
+
+@layer components {
+  .skip-link { position: absolute; left: var(--margin); top: -48px; background: var(--ink); color: var(--sheet); padding: 6px 10px; z-index: 10; }
+  .skip-link:focus { top: 8px; }
+
+  /* sheets: the page unit, a framed drawing sheet */
+  .sheets { padding: var(--margin); display: grid; gap: calc(var(--margin) + 6px); }
+  .sheet {
+    position: relative; background: var(--sheet);
+    border: 1.5px solid var(--line); outline: 1px solid var(--line); outline-offset: 5px;
+    margin: 6px; min-width: 0;
+    padding: calc(var(--pad) + 18px) var(--pad) calc(var(--pad) + 46px) calc(var(--pad) + 14px);
+  }
+  .sheet--plain { outline: 0; border-width: 1px; padding-bottom: var(--pad); }
+  .zones { position: absolute; inset: 0 0 auto 0; height: 18px; display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid var(--line); font: 400 0.6875rem/18px var(--f-tech); color: var(--note); text-align: center; }
+  .zones span + span { border-left: 1px solid var(--rule); }
+  .title-block { position: absolute; right: 0; bottom: 0; border-collapse: collapse; background: var(--sheet); font: 400 0.75rem/1.2 var(--f-tech); }
+  .title-block th, .title-block td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; }
+  .title-block th { font-weight: 400; color: var(--note); font-size: 0.6875rem; }
+  .title-block tr:first-child td { font-weight: 700; font-size: 0.8125rem; }
+  .title-block tr > *:last-child { border-right: 0; }
+  .title-block tr:last-child > * { border-bottom: 0; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: calc(var(--u) * 4); }
+  .more { font: 400 0.9375rem var(--f-tech); }
+
+  .status { font: 400 0.75rem/1 var(--f-tech); padding: 4px 7px; border: 1px solid var(--line); white-space: nowrap; display: inline-block; }
+  .status--current { background: var(--live); color: var(--sheet); border-color: var(--live); }
+  .status--planned { border-style: dashed; color: var(--soft); }
+  .status--active, .status--in-progress { border-color: var(--mark); color: var(--mark); }
+
+  /* tables: spec, parts list, revision table */
+  .spec { border-collapse: collapse; font: 400 0.9375rem/1.45 var(--f-tech); width: 100%; max-width: 62ch; }
+  .spec th, .spec td { text-align: left; padding: 8px 12px 8px 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
+  .spec th { font-weight: 400; color: var(--note); width: 8em; }
+  .grid-table { width: 100%; border-collapse: collapse; font: 400 0.9375rem/1.35 var(--f-tech); }
+  .grid-table caption { caption-side: top; text-align: left; font: 700 0.8125rem var(--f-tech); padding-bottom: 8px; }
+  .grid-table th, .grid-table td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: baseline; }
+  .grid-table thead th { font-weight: 400; font-size: 0.75rem; color: var(--note); }
+  .grid-table .num { width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
+  .grid-table .title-cell a { font-family: var(--f-read); font-size: 1.0625rem; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .grid-table tr:hover .title-cell a { text-decoration: underline; text-decoration-color: var(--mark); } }
+  .grid-table .title-cell a:focus-visible { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .sheet { padding: calc(var(--pad) + 18px) 18px calc(var(--pad) + 70px); }
+    .sheet--plain { padding-bottom: var(--pad); }
+    .zones { grid-template-columns: repeat(3, 1fr); }
+    .zones span:nth-child(n + 4) { display: none; }
+    .grid-table.stack thead { display: none; }
+    .grid-table.stack, .grid-table.stack tbody, .grid-table.stack tr, .grid-table.stack td { display: block; }
+    .grid-table.stack tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; border: 1px solid var(--line); border-top: 0; padding: 10px 12px; }
+    .grid-table.stack tr:first-child { border-top: 1px solid var(--line); }
+    .grid-table.stack td { border: 0; padding: 0; }
+    .grid-table.stack .hide-sm { display: none; }
+    .grid-table.stack .title-cell { grid-column: 1 / -1; grid-row: 2; }
+  }
+}

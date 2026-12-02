@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sheet from '../components/Sheet.astro';
+import ExperienceBlock from '../components/ExperienceBlock.astro';
+import { getExperience } from '../lib/content';
+const experience = await getExperience();
+---
+<BaseLayout title="Experience" current="/experience" description="Professional experience of Gonzalo Asis: industrial software at TREND Ingeniería.">
+  <div class="sheets">
+    <Sheet labelledby="h" title="Experience" sheet={[1, 1]}>
+      <h1 id="h" class="page-h">Experience</h1>
+      <div class="list">{experience.map((e) => <ExperienceBlock entry={e} level="h2" />)}</div>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .page-h { font-size: clamp(2.25rem, 5vw, 3.75rem); margin-bottom: calc(var(--u) * 5); }
+  .list { display: grid; gap: calc(var(--u) * 8); }
+</style>

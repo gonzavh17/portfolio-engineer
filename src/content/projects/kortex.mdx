@@ -1,0 +1,15 @@
+---
+id: PRJ-KTX
+title: Kortex
+summary: Local knowledge infrastructure for AI agents.
+category: ai-infrastructure
+openSource: true
+featured: true
+order: 1
+sketch: kortex
+repo: https://github.com/gonzavh17/kortex
+license: Apache-2.0
+stack: [Rust, SQLite, MCP, pdftotext]
+---
+
+A local-first knowledge engine for AI agents, written in Rust. It ingests folders of text, Markdown and PDF files into named vaults and returns bounded excerpts cited by file and line range, or by page for PDFs. Agents such as Claude Code query the same vaults through a read-only MCP server, and an Obsidian export gives people a linked view. Status M1: no OCR yet.

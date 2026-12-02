@@ -1,0 +1,49 @@
+---
+// Engineering Journey: die → package → node → network → software.
+// Tier 3 (no JS): the stages as text. Tier 2 (reduced motion): five still frames.
+// Tier 1: scroll-scrubbed SVG illustration. The engine loads only when the section is near.
+import './journey.css';
+interface Props { next: string }
+const { next } = Astro.props;
+const stages = [
+  ['Processor', 'Billions of switches, arranged into logic. A die floor plan with arithmetic, control, register and cache blocks.'],
+  ['Package', 'Logic, packaged and wired to the outside. Gold bond wires connect the die to a copper lead frame; the package is moulded, cut open along section A–A to show its layers, then lifted above its 48-pad footprint and seated.'],
+  ['Node', "One part of a physical system. Copper traces route the processor's pins to connectors, a crystal, a regulator and an antenna."],
+  ['Network', 'Nodes talk to each other, by wire and by radio, in both directions. The board and a sensor node reach a radio gateway; a router links the gateway, a laptop client and a server rack. Telemetry travels one way, asynchronously; requests get responses.'],
+  ['Software', 'Software turns many machines into one system. A deployment view above the network: firmware on the nodes; a queue, a service, an API and a database on the servers; a client app on the laptop.'],
+];
+---
+<section class="journey" id="journey" aria-labelledby="journey-title">
+  <div class="journey-static">
+    <h2 id="journey-title" class="journey-h">Engineering Journey: from a processor to a system</h2>
+    <ol>
+      {stages.map(([name, text]) => <li><strong>{name}.</strong> {text}</li>)}
+    </ol>
+  </div>
+  <div class="stage">
+    <div class="viewport" id="journey-viewport" aria-hidden="true">
+      <div class="readout"><span id="journey-scale" class="scalebar"><i></i><b>1 mm</b></span><span id="journey-stage-no">1 / 5</span></div>
+    </div>
+    <div class="hud-row">
+      <p class="caption" id="journey-caption" aria-live="polite">Billions of switches, arranged into logic.</p>
+      <div class="controls">
+        <ol id="journey-stage-buttons" aria-label="Journey stages"></ol>
+        <div class="progress" aria-hidden="true"><i></i></div>
+        <a class="skip-j" href={next}>Skip ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.getElementById('journey');
+  if (section) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        import('./engine.js');
+      }
+    }, { rootMargin: '100% 0px' });
+    io.observe(section);
+  }
+</script>

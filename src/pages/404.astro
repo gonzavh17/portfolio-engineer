@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sheet from '../components/Sheet.astro';
+---
+<BaseLayout title="Sheet not found">
+  <div class="sheets">
+    <Sheet labelledby="h" title="404 · Sheet not found">
+      <p class="ref code">ERR-404</p>
+      <h1 id="h" class="page-h">Sheet not found</h1>
+      <p class="read">This page is not in the drawing set. It may have moved or never existed.</p>
+      <ul class="links tech">
+        <li><a href="/">Home</a></li><li><a href="/experience">Experience</a></li><li><a href="/projects">Projects</a></li><li><a href="/lab">Lab</a></li><li><a href="/about">About</a></li>
+      </ul>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .code { color: var(--note); margin-bottom: 8px; }
+  .page-h { font-size: clamp(2.25rem, 5vw, 3.75rem); margin-bottom: 16px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin-top: calc(var(--u) * 4); }
+</style>

@@ -1,0 +1,6 @@
+---
+import { STATUS } from '../lib/labels';
+interface Props { value?: string }
+const { value } = Astro.props;
+---
+{value && <span class={`status status--${value}`}>{STATUS[value] ?? value}</span>}

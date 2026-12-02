@@ -1,0 +1,155 @@
+/* Engineering Journey (A2): sticky stage, native scroll, SVG technical illustration.
+   Without JavaScript the section is a short, static list of its stages (.journey-static). */
+.journey { position: relative; border-block: 1px solid var(--line); background: var(--sheet); }
+.journey-static { padding: var(--pad) calc(var(--margin) + 6px); }
+.journey-static ol { margin: 12px 0 0; padding-left: 1.4em; max-width: 70ch; }
+.journey-static li + li { margin-top: 8px; }
+.journey .stage { display: none; }
+
+/* enhanced: the section becomes a tall scroll track with a sticky stage */
+.js .journey { height: 760vh; }
+.js .journey-static { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; }
+.js .journey .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-rows: 1fr auto; }
+
+.journey .viewport { position: relative; min-height: 0; background: var(--sheet); }
+.journey .viewport > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.journey .readout { position: absolute; top: 14px; left: clamp(16px, 4vw, 48px); right: clamp(16px, 4vw, 48px); display: flex; justify-content: space-between; font: 400 0.75rem var(--f-tech); color: var(--note); pointer-events: none; }
+.journey .readout span { background: var(--paper); padding: 2px 6px; }
+.journey .hud-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: end; padding: 12px clamp(16px, 4vw, 48px) 18px; border-top: 1px solid var(--line); background: var(--paper); }
+.journey .caption { margin: 0; font: 400 clamp(1.05rem, 1.6vw, 1.35rem)/1.3 var(--f-read); min-height: 1.3em; transition: opacity 200ms var(--ease-out); }
+.journey .caption.is-out { opacity: 0; transition-duration: 120ms; }
+.journey .controls { display: flex; align-items: center; gap: 18px; font: 400 0.8125rem var(--f-tech); }
+.journey .controls ol { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.journey .controls button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); padding: 6px 10px; cursor: pointer; min-height: 32px; }
+.journey .controls button[aria-current='step'] { background: var(--ink); color: var(--sheet); }
+@media (hover: hover) and (pointer: fine) { .journey .controls button:hover { border-color: var(--mark); } }
+.journey .progress { width: 120px; height: 2px; background: var(--rule); position: relative; }
+.journey .progress i { position: absolute; inset: 0 auto 0 0; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--mark); }
+.journey .controls .skip-j { white-space: nowrap; }
+.journey .scalebar { display: inline-flex; align-items: center; gap: 8px; }
+.journey .scalebar i { display: block; height: 5px; border: 1px solid currentColor; border-top: 0; }
+.journey .scalebar b { font-weight: 400; }
+.journey .scene2 { overflow: hidden; }
+
+/* volumes: faces carry their own fill (set from JS); stroke = fill hides seams */
+.scene2 .face { stroke-width: 0.6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scene2 .edge { fill: none; stroke: #121314; stroke-width: 0.9px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scene2 .phantom { fill: none; stroke: #5a5f64; stroke-width: 0.9px; vector-effect: non-scaling-stroke; stroke-dasharray: 0.7 0.18 0.12 0.18; }
+.scene2 .layer { fill: none; stroke: #a8743f; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+
+/* board top */
+.scene2 .mask { fill: #e1e5db; stroke: #1b1d1f; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.scene2 .tr-o, .scene2 .tr-i { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene2 .tr-o { stroke: #b3ae95; }
+.scene2 .tr-i { stroke: #d8d6c4; }
+.scene2 .pad { fill: #cfae66; stroke: #7a6330; stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
+.scene2 .drill { fill: #2c2f32; }
+.scene2 .silk { fill: none; stroke: #1b1d1f; stroke-width: 0.9px; vector-effect: non-scaling-stroke; }
+.scene2 .silkdot { fill: #1b1d1f; }
+.scene2 .silktext { font-family: var(--f-tech); fill: #1b1d1f; }
+.scene2 .shadow { fill: #1b1d1f; }
+.scene2 .dim { fill: none; stroke: #1b1d1f; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.scene2 .dimarrow { fill: #1b1d1f; }
+.scene2 .dimtext { font: 400 2.2px var(--f-tech); fill: #1b1d1f; }
+
+/* package internals */
+.scene2 .lead-u, .scene2 .lead-s, .scene2 .lead-t { stroke: #1b1d1f; stroke-width: 0.6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scene2 .lead-u { fill: #5c6369; }
+.scene2 .lead-s { fill: #a3abb0; }
+.scene2 .lead-t { fill: #d5dadd; }
+.scene2 .finger { fill: #c98d5e; stroke: #3a2717; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.scene2 .wire { fill: none; stroke: #b98d2f; stroke-width: 0.022; }
+.scene2 .si { fill: #b2bbc1; stroke: #1b1d1f; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.scene2 .seal { fill: none; stroke: #59636a; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.scene2 .cells { fill: #dadfe2; stroke: #56606a; stroke-width: 0.35px; vector-effect: non-scaling-stroke; }
+.scene2 .sram { fill: none; stroke: #7a848b; stroke-width: 0.35px; vector-effect: non-scaling-stroke; }
+.scene2 .block { fill: none; stroke: #1b1d1f; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.scene2 .blabel { font: 700 0.085px var(--f-tech); fill: #1b1d1f; }
+.scene2 .bpad { fill: #d4b062; }
+.scene2 .pin1 { fill: #4a4e53; }
+
+/* section A–A */
+.scene2 .sec-mold { fill: url(#hatch); stroke: #1b1d1f; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.scene2 .sec-si { fill: #8d98a0; stroke: #1b1d1f; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.scene2 .sec-cu { fill: #c07f4f; stroke: #1b1d1f; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.scene2 .sec-lead-o { fill: none; stroke: #1b1d1f; stroke-width: 0.19; stroke-linejoin: round; }
+.scene2 .sec-lead-f { fill: none; stroke: #c07f4f; stroke-width: 0.13; stroke-linejoin: round; }
+.scene2 .sec-wire { fill: none; stroke: #b98d2f; stroke-width: 0.035; }
+.scene2 .sec-solder { fill: #a9aeb1; stroke: #1b1d1f; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.scene2 .secline { fill: none; stroke: #1b1d1f; stroke-width: 1.1px; vector-effect: non-scaling-stroke; stroke-dasharray: 0.6 0.15 0.1 0.15; }
+.scene2 .secmark { fill: #1b1d1f; }
+.scene2 .sectext { font: 700 0.75px var(--f-tech); fill: #1b1d1f; }
+
+/* exploded view, thread */
+.scene2 .ex { fill: none; stroke: #5a5f64; stroke-width: 0.9px; vector-effect: non-scaling-stroke; stroke-dasharray: 0.45 0.3; }
+.scene2 .signal { fill: none; stroke: var(--mark); stroke-linecap: round; stroke-linejoin: round; }
+
+/* network: ground grid, cables, radio links, propagation rings */
+.scene2 .grid { fill: none; stroke: #1b1d1f; stroke-opacity: 0.08; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.scene2 .cab-o, .scene2 .cab-i { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene2 .cab-o { stroke: #121314; stroke-width: 9; }
+.scene2 .cab-i { stroke: #5c6369; stroke-width: 6; }
+.scene2 .radio { fill: none; stroke: #5a5f64; }
+.scene2 .ring { fill: none; stroke: var(--mark); stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+.scene2 .ui-a { fill: #4a4f55; }
+.scene2 .ui-b { fill: #3c4045; }
+.scene2 .ui-line { fill: none; stroke: #8d959b; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+
+/* software layer */
+.scene2 .sw-sheet { fill: #f8f8f5; fill-opacity: 0.5; stroke: #1b1d1f; }
+.scene2 .swlink { fill: none; stroke: #1b1d1f; stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scene2 .deploy { fill: none; stroke: #5a5f64; }
+.scene2 .dot { fill: #1b1d1f; }
+.scene2 .cyl, .scene2 .cyl-band { stroke: #121314; stroke-width: 0.9px; vector-effect: non-scaling-stroke; }
+.scene2 .cyl-band { fill: none; }
+
+/* traffic: shape = pattern (diamond async, circle sync), colour = direction */
+.pk-tel, .pk-req { fill: var(--mark); stroke: #121314; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pk-cmd, .pk-res { fill: #3b3e42; stroke: var(--sheet); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+
+/* callouts: screen-space overlay, crisp text */
+.callouts { pointer-events: none; }
+.callouts text { font: 400 12px var(--f-tech); fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; }
+.callouts .title { font-weight: 700; font-size: 13px; letter-spacing: 0.06em; }
+.callouts line { stroke: var(--ink); stroke-width: 1; }
+.callouts > g > circle { fill: var(--ink); }
+.callouts .blk { font-weight: 700; text-anchor: middle; stroke: #fbfbf8; }
+.callouts .legend text { font-size: 11px; }
+.callouts .legend .lg-note { fill: var(--note); }
+.callouts .legend .pk-cmd, .callouts .legend .pk-res { stroke: var(--ink); stroke-width: 1px; }
+
+/* readout: live scale bar */
+.scalebar { display: inline-flex; align-items: center; gap: 8px; }
+.scalebar i { display: block; height: 5px; border: 1px solid currentColor; border-top: 0; }
+.scalebar b { font-weight: 400; }
+
+
+@media (max-width: 700px) {
+  .js .journey { height: 640vh; }
+  .journey .callouts text { font-size: 11px; }
+  .journey .hud-row { grid-template-columns: minmax(0, 1fr); }
+  .journey .controls { flex-wrap: wrap; gap: 10px 14px; }
+  .journey .controls button { min-width: 40px; min-height: 40px; }
+  .journey .progress { display: none; }
+}
+@media (max-width: 520px) { .journey .controls .nm { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .js .journey { height: 300vh; }
+  .journey .caption { transition: none; }
+}
+
+/* Dark mode: the illustration keeps its light-mode palette (130+ material colours) and is
+   inverted as a whole; hue-rotate brings the hues back (blue stays blue, copper stays warm). */
+:root[data-theme='dark'] .journey .viewport > svg {
+  --paper: #f1f2ee; --sheet: #f8f8f5; --ink: #1b1d1f; --line: #2a2d30; --note: #5a5f64; --rule: #c9ccc8; --mark: #2457c5;
+  filter: invert(0.9) hue-rotate(180deg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .journey .viewport > svg {
+    --paper: #f1f2ee; --sheet: #f8f8f5; --ink: #1b1d1f; --line: #2a2d30; --note: #5a5f64; --rule: #c9ccc8; --mark: #2457c5;
+    filter: invert(0.9) hue-rotate(180deg);
+  }
+  :root:not([data-theme='light']) .scene2 .shadow { visibility: hidden; }
+}
+/* Inverted, cast shadows would read as glows: drop them in dark mode. */
+:root[data-theme='dark'] .scene2 .shadow { visibility: hidden; }

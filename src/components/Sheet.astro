@@ -1,0 +1,19 @@
+---
+// A drawing sheet: double frame, zone strip, and a title block that carries real data only.
+import { BUILD_DATE } from '../lib/labels';
+interface Props { id?: string; labelledby?: string; title: string; sheet?: [number, number]; plain?: boolean; class?: string }
+const { id, labelledby, title, sheet, plain = false, class: cls } = Astro.props;
+---
+<section class:list={['sheet', plain && 'sheet--plain', cls]} id={id} aria-labelledby={labelledby}>
+  {!plain && <div class="zones" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>}
+  <slot />
+  {!plain && (
+    <table class="title-block" aria-label="Sheet information">
+      <tr><th scope="row">Title</th><td colspan="3">{title}</td></tr>
+      <tr>
+        {sheet ? <><th scope="row">Sheet</th><td>{sheet[0]} / {sheet[1]}</td></> : <><th scope="row">Scale</th><td>NTS</td></>}
+        <th scope="row">Date</th><td>{BUILD_DATE}</td>
+      </tr>
+    </table>
+  )}
+</section>

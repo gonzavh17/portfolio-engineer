@@ -1,0 +1,24 @@
+{
+  "name": "engineering-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Engineering Lab — Gonzalo Asis. Personal site and engineering notebook (Astro, static).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource/b612": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

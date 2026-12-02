@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sheet from '../components/Sheet.astro';
+import { profile } from '../data/profile';
+---
+<BaseLayout title="About" current="/about" description={`About ${profile.name}: ${profile.profileLine}.`}>
+  <div class="sheets">
+    <Sheet labelledby="h" title="About" sheet={[1, 1]}>
+      <div class:list={['about', profile.portrait && 'about--photo']}>
+        {profile.portrait && <img src={profile.portrait.src} alt={profile.portrait.alt} width="480" height="600" />}
+        <div>
+          <h1 id="h" class="page-h">About</h1>
+          <p class="profile tech">{profile.profileLine}</p>
+          {profile.about.map((p) => <p class="read para">{p}</p>)}
+        </div>
+      </div>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .about { display: grid; gap: clamp(20px, 4vw, 56px); align-items: start; }
+  .about--photo { grid-template-columns: minmax(150px, 260px) 1fr; }
+  .about img { width: 100%; height: auto; border: 1px solid var(--line); }
+  .page-h { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+  .profile { margin: 12px 0 calc(var(--u) * 3); font-size: 1.125rem; color: var(--soft); }
+  .para + .para { margin-top: 1em; }
+  @media (max-width: 640px) { .about--photo { grid-template-columns: 1fr; } }
+</style>

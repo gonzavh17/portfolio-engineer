@@ -1,0 +1,25 @@
+[
+  {
+    "id": "EXP-TREND",
+    "company": "TREND Ingeniería",
+    "role": "Full Stack Developer",
+    "current": true,
+    "summary": "Industrial software projects: system integration, data acquisition and processing, and the modernization of legacy software.",
+    "areas": [
+      "Industrial integration",
+      "Data acquisition",
+      "Legacy modernization",
+      "Instrumentation"
+    ],
+    "stack": [
+      "C#/.NET",
+      "ASP.NET Core",
+      "Angular",
+      "TypeScript",
+      "SQL Server",
+      "REST",
+      "SignalR"
+    ],
+    "projects": []
+  }
+]

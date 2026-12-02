@@ -1,0 +1,42 @@
+---
+// Concept sketches drawn from each project's one-line description. They are labeled as
+// sketches and will be replaced by the real architecture diagrams when those are provided.
+interface Props { kind: 'kortex' | 'wds' | 'rieux' }
+const { kind } = Astro.props;
+---
+{kind === 'kortex' && (
+  <svg class="sketch" viewBox="0 0 380 150" aria-hidden="true">
+    <g fill="none" stroke="currentColor">
+      <rect x="10" y="50" width="90" height="50" /><rect x="135" y="40" width="90" height="70" class="heavy" /><rect x="260" y="50" width="112" height="50" />
+      <path d="M100,68 H135 M135,82 H100 M225,75 H260" />
+    </g>
+    <g fill="currentColor" class="sk-t"><text x="55" y="80" text-anchor="middle">Agents</text><text x="180" y="80" text-anchor="middle">Kortex</text><text x="316" y="80" text-anchor="middle">Local knowledge</text></g>
+  </svg>
+)}
+{kind === 'wds' && (
+  <svg class="sketch" viewBox="0 0 240 150" aria-hidden="true">
+    <g fill="none" stroke="currentColor">
+      <rect x="10" y="55" width="60" height="40" /><rect x="95" y="45" width="60" height="60" class="heavy" />
+      <path d="M180,40 h50 v20 h-50z M180,65 h50 v20 h-50z M180,90 h50 v20 h-50z" />
+      <path d="M70,75 H95 M155,60 L180,50 M155,75 H180 M155,90 L180,100" />
+    </g>
+    <g fill="currentColor" class="sk-t"><text x="40" y="79" text-anchor="middle">Agent</text><text x="125" y="79" text-anchor="middle">WDS</text></g>
+  </svg>
+)}
+{kind === 'rieux' && (
+  <svg class="sketch" viewBox="0 0 240 150" aria-hidden="true">
+    <g fill="none" stroke="currentColor">
+      <rect x="20" y="55" width="70" height="40" /><rect x="140" y="40" width="80" height="70" class="heavy" />
+      <path d="M90,68 H140 M140,82 H90" /><path class="hidden" d="M150,60 H210 M150,75 H210 M150,90 H210" />
+    </g>
+    <g fill="currentColor" class="sk-t"><text x="55" y="79" text-anchor="middle">Agent</text><text x="180" y="125" text-anchor="middle">Memory</text></g>
+  </svg>
+)}
+
+<style>
+  .sketch { width: 100%; display: block; color: var(--line); border: 1px solid var(--rule); background: var(--paper); padding: 6px; }
+  .sketch rect, .sketch path { stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .sketch .heavy { stroke-width: 2; }
+  .sketch .hidden { stroke-dasharray: 4 3; stroke: var(--faint); }
+  .sk-t text { font: 400 11px var(--f-tech); }
+</style>

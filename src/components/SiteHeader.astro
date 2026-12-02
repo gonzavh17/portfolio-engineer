@@ -1,0 +1,76 @@
+---
+import { profile } from '../data/profile';
+import { availableCv, CV_LABEL } from '../lib/cv';
+const cv = availableCv();
+interface Props { current?: string }
+const { current } = Astro.props;
+const items = [
+  ['Experience', '/experience'], ['Projects', '/projects'], ['Lab', '/lab'], ['About', '/about'],
+];
+---
+<header class="site-head">
+  <a class="logo" href="/">{profile.siteName}</a>
+  <nav aria-label="Primary">
+    <ul>
+      {items.map(([label, href]) => (
+        <li><a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" /><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" /></svg>
+  </button>
+  {cv.length > 0 && (
+    <p class="cv"><span class="cv-k">CV <span aria-hidden="true">↓</span></span>{cv.map(({ lang, href }, i) => (
+      <>{i > 0 && <span class="dot" aria-hidden="true">·</span>}<a href={href} hreflang={lang} lang={lang} download><span class="sr-only">CV, {CV_LABEL[lang].long} (PDF): </span><span aria-hidden="true">{CV_LABEL[lang].short}</span></a></>
+    ))}</p>
+  )}
+</header>
+
+<style>
+  .site-head {
+    display: grid; grid-template-columns: 1fr auto auto auto; gap: clamp(16px, 3vw, 40px); align-items: center;
+    padding: 12px calc(var(--margin) + 8px); border-bottom: 1px solid var(--line);
+    font: 400 0.9375rem var(--f-tech); background: var(--paper);
+  }
+  .logo { font-weight: 700; text-decoration: none; }
+  ul { display: flex; gap: clamp(14px, 2.4vw, 32px); list-style: none; padding: 0; }
+  nav a { text-decoration: none; padding-block: 6px; display: inline-block; }
+  nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  @media (hover: hover) and (pointer: fine) { nav a:hover { text-decoration: underline; text-decoration-color: var(--mark); } }
+  .cv { display: flex; align-items: center; gap: 6px; padding: 0 0 0 10px; border: 1px solid var(--line); margin: 0; }
+  .cv-k { color: var(--note); }
+  .theme { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: var(--ink); background: none; border: 1px solid var(--line); cursor: pointer; }
+  .theme[hidden] { display: none; }
+  .theme svg { width: 16px; height: 16px; transition: transform 300ms var(--ease-out); }
+  .theme[aria-pressed='true'] svg { transform: rotate(180deg); }
+  @media (hover: hover) and (pointer: fine) { .theme:hover { border-color: var(--mark); } }
+  .cv a { padding: 4px 8px; text-decoration: none; }
+  .cv a:focus-visible, .cv a:hover { text-decoration: underline; text-decoration-color: var(--mark); }
+  .dot { color: var(--soft); }
+  @media (max-width: 640px) {
+    .site-head { grid-template-columns: 1fr auto auto; row-gap: 6px; column-gap: 10px; }
+    nav { grid-column: 1 / -1; grid-row: 2; }
+    ul { justify-content: space-between; }
+    nav a { padding-block: 10px; }
+  }
+</style>
+
+<script>
+  // Theme toggle: shown only with JS. Default follows the system; a click stores an explicit choice.
+  const btn = document.querySelector<HTMLButtonElement>('.site-head .theme');
+  if (btn) {
+    const root = document.documentElement;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches);
+    const sync = () => btn.setAttribute('aria-pressed', String(isDark()));
+    btn.hidden = false; sync();
+    mq.addEventListener('change', sync);
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      sync();
+    });
+  }
+</script>

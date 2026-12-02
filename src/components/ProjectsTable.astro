@@ -1,0 +1,27 @@
+---
+import Status from './Status.astro';
+import { CATEGORY } from '../lib/labels';
+import type { CollectionEntry } from 'astro:content';
+interface Props { items: CollectionEntry<'projects'>[]; caption?: string }
+const { items, caption = 'Parts list' } = Astro.props;
+const anyStatus = items.some((p) => p.data.status);
+---
+<table class="grid-table parts-list">
+  <caption>{caption}</caption>
+  <thead><tr><th scope="col" class="num">Item</th><th scope="col">ID</th><th scope="col">Title</th><th scope="col" class="hide-sm">Category</th>{anyStatus && <th scope="col">Status</th>}</tr></thead>
+  <tbody>
+    {items.map((p, i) => (
+      <tr>
+        <td class="num">{i + 1}</td>
+        <td class="ref">{p.data.id}</td>
+        <td class="title-cell"><a href={`/projects/${p.id}`}>{p.data.title}</a></td>
+        <td class="hide-sm">{CATEGORY[p.data.category]}{p.data.openSource && ' · open source'}</td>
+        {anyStatus && <td><Status value={p.data.status} /></td>}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<style>
+  .parts-list { max-width: 860px; }
+  @media (max-width: 640px) { .hide-sm { display: none; } }
+</style>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sheet from '../../components/Sheet.astro';
+import LabTable from '../../components/LabTable.astro';
+import { getLab } from '../../lib/content';
+const lab = await getLab();
+---
+<BaseLayout title="Lab" current="/lab" description="Engineering Lab notebook: experiments in radio, networks, mobile operating systems and infrastructure.">
+  <div class="sheets">
+    <Sheet labelledby="h" title="Lab log" sheet={[1, 1]}>
+      <h1 id="h" class="page-h">Lab</h1>
+      <p class="read lede">A notebook of hands-on experiments. Every entry states its status plainly: planned work is labeled as planned.</p>
+      <LabTable items={lab} />
+      <p class="note gap">Planned entries are experiments that have not started yet. Each one gains a date, a parts list, photos and measurements when the work starts.</p>
+    </Sheet>
+  </div>
+</BaseLayout>
+<style>
+  .page-h { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+  .lede { margin: 12px 0 calc(var(--u) * 5); }
+  .gap { margin-top: calc(var(--u) * 3); }
+</style>

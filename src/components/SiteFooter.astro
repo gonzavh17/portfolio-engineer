@@ -1,0 +1,40 @@
+---
+import { profile } from '../data/profile';
+import { BUILD_DATE } from '../lib/labels';
+import { availableCv, CV_LABEL } from '../lib/cv';
+const { github, linkedin, email } = profile.links;
+const cv = availableCv();
+const rows = [
+  github && ['GitHub', github, 'external'],
+  linkedin && ['LinkedIn', linkedin, 'external'],
+  email && ['Email', `mailto:${email}`, email],
+].filter(Boolean) as [string, string, string][];
+---
+<footer class="site-foot" id="contact">
+  {(rows.length > 0 || cv.length > 0) && (
+    <>
+      <h2 class="foot-h">Contact</h2>
+      <table class="contact-block">
+        {rows.map(([label, href, note]) => (
+          <tr><th scope="row">{label}</th><td><a href={href} rel={note === 'external' ? 'me noopener' : undefined}>{note === 'external' ? href.replace(/^https?:\/\//, '') : note}</a></td></tr>
+        ))}
+        {cv.length > 0 && (
+          <tr><th scope="row">CV</th><td class="cv-row">{cv.map(({ lang, href }) => (
+            <a href={href} hreflang={lang} download>{CV_LABEL[lang].long} (PDF)</a>
+          ))}</td></tr>
+        )}
+      </table>
+    </>
+  )}
+  <p class="colophon">{profile.siteName} · {profile.name} · Built with Astro · Updated {BUILD_DATE}</p>
+</footer>
+
+<style>
+  .site-foot { padding: calc(var(--u) * 2) calc(var(--margin) + 8px) calc(var(--u) * 5); }
+  .foot-h { font-size: 1.25rem; margin-bottom: 12px; }
+  .contact-block { border-collapse: collapse; font: 400 0.9375rem var(--f-tech); width: 100%; max-width: 560px; }
+  .contact-block th, .contact-block td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+  .contact-block th { font-weight: 400; color: var(--note); font-size: 0.75rem; width: 7em; }
+  .cv-row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .colophon { font: 400 0.8125rem var(--f-tech); color: var(--soft); margin-top: calc(var(--u) * 3); }
+</style>

@@ -1,0 +1,22 @@
+---
+import Status from './Status.astro';
+import { DISCIPLINE, fmtDate } from '../lib/labels';
+import type { CollectionEntry } from 'astro:content';
+interface Props { items: CollectionEntry<'lab'>[] }
+const { items } = Astro.props;
+---
+<table class="grid-table stack rev-table">
+  <caption class="sr-only">Lab entries, newest first</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Date</th><th scope="col">Discipline</th><th scope="col">Description</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+    {items.map((e) => (
+      <tr>
+        <td class="ref">{e.data.id}</td>
+        <td class="hide-sm">{fmtDate(e.data.date)}</td>
+        <td>{DISCIPLINE[e.data.discipline]}</td>
+        <td class="title-cell"><a href={`/lab/${e.id}`}>{e.data.title}</a></td>
+        <td><Status value={e.data.status} /></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
