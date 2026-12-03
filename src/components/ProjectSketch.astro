@@ -1,42 +1,106 @@
 ---
 // Concept sketches drawn from each project's one-line description. They are labeled as
 // sketches and will be replaced by the real architecture diagrams when those are provided.
-interface Props { kind: 'kortex' | 'wds' | 'rieux' }
-const { kind } = Astro.props;
+// Motion: the drawing is plotted left to right when it enters the view, then signal pulses
+// run along the links using the Journey's encoding (accent = toward the system, ink = back).
+// `loop` keeps the pulses running while visible; otherwise they run on hover/focus.
+interface Props { kind: 'kortex' | 'wds' | 'rieux' | 'scope'; loop?: boolean }
+const { kind, loop = false } = Astro.props;
 ---
+<div class:list={['sketch', loop && 'sketch--loop']}>
 {kind === 'kortex' && (
-  <svg class="sketch" viewBox="0 0 380 150" aria-hidden="true">
-    <g fill="none" stroke="currentColor">
-      <rect x="10" y="50" width="90" height="50" /><rect x="135" y="40" width="90" height="70" class="heavy" /><rect x="260" y="50" width="112" height="50" />
-      <path d="M100,68 H135 M135,82 H100 M225,75 H260" />
+  <svg viewBox="0 0 380 150" aria-hidden="true">
+    <g class="plot">
+      <g fill="none" stroke="currentColor">
+        <rect x="10" y="50" width="90" height="50" /><rect x="135" y="40" width="90" height="70" class="heavy" /><rect x="260" y="50" width="112" height="50" />
+        <path d="M100,68 H135 M135,82 H100 M225,75 H260" />
+      </g>
+      <g fill="currentColor" class="sk-t"><text x="55" y="80" text-anchor="middle">Agents</text><text x="180" y="80" text-anchor="middle">Kortex</text><text x="316" y="80" text-anchor="middle">Local knowledge</text></g>
     </g>
-    <g fill="currentColor" class="sk-t"><text x="55" y="80" text-anchor="middle">Agents</text><text x="180" y="80" text-anchor="middle">Kortex</text><text x="316" y="80" text-anchor="middle">Local knowledge</text></g>
+    <path class="sig" style="--d:0" pathLength="100" d="M100,68 H135" />
+    <path class="sig" style="--d:1" pathLength="100" d="M225,72 H260" />
+    <path class="sig sig--back" style="--d:2" pathLength="100" d="M260,78 H225" />
+    <path class="sig sig--back" style="--d:3" pathLength="100" d="M135,82 H100" />
   </svg>
 )}
 {kind === 'wds' && (
-  <svg class="sketch" viewBox="0 0 240 150" aria-hidden="true">
-    <g fill="none" stroke="currentColor">
-      <rect x="10" y="55" width="60" height="40" /><rect x="95" y="45" width="60" height="60" class="heavy" />
-      <path d="M180,40 h50 v20 h-50z M180,65 h50 v20 h-50z M180,90 h50 v20 h-50z" />
-      <path d="M70,75 H95 M155,60 L180,50 M155,75 H180 M155,90 L180,100" />
+  <svg viewBox="0 0 240 150" aria-hidden="true">
+    <g class="plot">
+      <g fill="none" stroke="currentColor">
+        <rect x="10" y="55" width="60" height="40" /><rect x="95" y="45" width="60" height="60" class="heavy" />
+        <path d="M180,40 h50 v20 h-50z M180,65 h50 v20 h-50z M180,90 h50 v20 h-50z" />
+        <path d="M70,75 H95 M155,60 L180,50 M155,75 H180 M155,90 L180,100" />
+      </g>
+      <g fill="currentColor" class="sk-t"><text x="40" y="79" text-anchor="middle">Agent</text><text x="125" y="79" text-anchor="middle">WDS</text></g>
     </g>
-    <g fill="currentColor" class="sk-t"><text x="40" y="79" text-anchor="middle">Agent</text><text x="125" y="79" text-anchor="middle">WDS</text></g>
+    <path class="sig" style="--d:0" pathLength="100" d="M70,75 H95" />
+    <path class="sig" style="--d:1" pathLength="100" d="M155,60 L180,50" />
+    <path class="sig" style="--d:1.25" pathLength="100" d="M155,75 H180" />
+    <path class="sig" style="--d:1.5" pathLength="100" d="M155,90 L180,100" />
   </svg>
 )}
 {kind === 'rieux' && (
-  <svg class="sketch" viewBox="0 0 240 150" aria-hidden="true">
-    <g fill="none" stroke="currentColor">
-      <rect x="20" y="55" width="70" height="40" /><rect x="140" y="40" width="80" height="70" class="heavy" />
-      <path d="M90,68 H140 M140,82 H90" /><path class="hidden" d="M150,60 H210 M150,75 H210 M150,90 H210" />
+  <svg viewBox="0 0 240 150" aria-hidden="true">
+    <g class="plot">
+      <g fill="none" stroke="currentColor">
+        <rect x="20" y="55" width="70" height="40" /><rect x="140" y="40" width="80" height="70" class="heavy" />
+        <path d="M90,68 H140 M140,82 H90" /><path class="hidden" d="M150,60 H210 M150,75 H210 M150,90 H210" />
+      </g>
+      <g fill="currentColor" class="sk-t"><text x="55" y="79" text-anchor="middle">Agent</text><text x="180" y="125" text-anchor="middle">Memory</text></g>
     </g>
-    <g fill="currentColor" class="sk-t"><text x="55" y="79" text-anchor="middle">Agent</text><text x="180" y="125" text-anchor="middle">Memory</text></g>
+    <path class="sig" style="--d:0" pathLength="100" d="M90,68 H140" />
+    <path class="sig" style="--d:1" pathLength="100" d="M150,75 H210" />
+    <path class="sig sig--back" style="--d:2" pathLength="100" d="M140,82 H90" />
   </svg>
 )}
+{kind === 'scope' && (
+  <svg viewBox="0 0 406 120" aria-hidden="true" class="sk-scope">
+    <g class="plot">
+      <g fill="none" stroke="currentColor">
+        <rect x="4" y="36" width="86" height="44" /><rect x="108" y="36" width="86" height="44" />
+        <rect x="212" y="36" width="86" height="44" /><rect x="316" y="36" width="86" height="44" class="heavy" />
+        <path d="M90,58 H108 M194,58 H212 M298,58 H316" />
+        <path class="hidden" d="M4,98 H402 M4,94 V102 M402,94 V102" />
+      </g>
+      <g fill="currentColor" class="sk-t">
+        <text x="47" y="62" text-anchor="middle">Electronics</text><text x="151" y="62" text-anchor="middle">Signals</text>
+        <text x="255" y="62" text-anchor="middle">Networks</text><text x="359" y="62" text-anchor="middle">Software</text>
+        <text x="203" y="115" text-anchor="middle" class="sk-s">one system, end to end</text>
+      </g>
+    </g>
+    <path class="sig" style="--d:0" pathLength="100" d="M90,58 H108" />
+    <path class="sig" style="--d:1" pathLength="100" d="M194,58 H212" />
+    <path class="sig" style="--d:2" pathLength="100" d="M298,58 H316" />
+  </svg>
+)}
+</div>
 
 <style>
-  .sketch { width: 100%; display: block; color: var(--line); border: 1px solid var(--rule); background: var(--paper); padding: 6px; }
+  .sketch { color: var(--line); border: 1px solid var(--rule); background: var(--paper); padding: 6px; }
+  .sketch svg { width: 100%; height: auto; display: block; }
   .sketch rect, .sketch path { stroke-width: 1; vector-effect: non-scaling-stroke; }
   .sketch .heavy { stroke-width: 2; }
   .sketch .hidden { stroke-dasharray: 4 3; stroke: var(--faint); }
   .sk-t text { font: 400 11px var(--f-tech); }
+  .sk-t .sk-s { font-size: 9px; fill: var(--note); }
+  .sk-scope .sk-t text { font-size: 12.5px; }
+  .sk-scope .sk-t .sk-s { font-size: 10px; }
+  /* signal pulses: hidden at rest, a short dash travelling along the link */
+  .sketch .sig { fill: none; stroke: var(--mark); stroke-width: 3; vector-effect: none; stroke-linecap: round; stroke-dasharray: 14 200; stroke-dashoffset: 14; opacity: 0; }
+  .sketch .sig--back { stroke: var(--ink); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* plotted once, left to right, when it enters the view (class from BaseLayout's script) */
+    :global(html.js) .sketch .plot { clip-path: inset(0 100% 0 0); transition: clip-path 900ms var(--ease-out); }
+    :global(html.js) .sketch:global(.is-drawn) .plot { clip-path: inset(0 0 0 0); }
+    /* pulses: 4 s cycle, each link fires in turn, then a rest */
+    .sketch--loop:global(.is-live) .sig,
+    :global(.sketch-host:hover) .sketch .sig,
+    :global(.sketch-host:focus-within) .sketch .sig { animation: sig 4000ms linear infinite; animation-delay: calc(var(--d) * 520ms + 700ms); }
+  }
+  @keyframes sig {
+    0% { stroke-dashoffset: 14; opacity: 1; }
+    14% { stroke-dashoffset: -100; opacity: 1; }
+    15%, 100% { stroke-dashoffset: -100; opacity: 0; }
+  }
 </style>

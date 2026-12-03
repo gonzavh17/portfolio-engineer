@@ -40,5 +40,44 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nu
     <slot />
   </main>
   <SiteFooter />
+  <script is:inline>
+    // Drawing-set motion: plots sheets and sketches as they enter, and tracks the zone under
+    // the pointer. Inline so it runs before first paint; everything degrades to static.
+    (function () {
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var sheets = [].slice.call(document.querySelectorAll('.sheet'));
+      var vh = innerHeight;
+      sheets.forEach(function (s) {
+        if (calm || s.getBoundingClientRect().top < vh * 0.85) return;
+        s.classList.add('will-reveal');
+        var i = 0;
+        [].forEach.call(s.children, function (c) { if (!c.matches('.zones, .title-block')) c.style.setProperty('--i', i++); });
+      });
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      sheets.forEach(function (s) { io.observe(s); });
+
+      var so = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.classList.toggle('is-live', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('is-drawn'); });
+      }, { threshold: 0.4 });
+      document.querySelectorAll('.sketch').forEach(function (s) { so.observe(s); });
+
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      sheets.forEach(function (s) {
+        var z = s.querySelector(':scope > .zones'); if (!z) return;
+        var spans = [].slice.call(z.children), on = null, x = 0, raf = 0;
+        function set() {
+          raf = 0;
+          var vis = spans.filter(function (sp) { return sp.offsetParent; });
+          var r = z.getBoundingClientRect();
+          var t = vis[Math.min(vis.length - 1, Math.max(0, Math.floor((x - r.left) / r.width * vis.length)))];
+          if (t !== on) { if (on) on.classList.remove('on'); t.classList.add('on'); on = t; }
+        }
+        s.addEventListener('pointermove', function (e) { x = e.clientX; if (!raf) raf = requestAnimationFrame(set); });
+        s.addEventListener('pointerleave', function () { if (on) on.classList.remove('on'); on = null; });
+      });
+    })();
+  </script>
 </body>
 </html>

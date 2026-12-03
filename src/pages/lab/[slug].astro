@@ -20,6 +20,8 @@ const lists = [['Problems', d.problems], ['Learnings', d.learnings], ['Next step
   <div class="sheets">
     <Sheet labelledby="h" title={`${d.id} · ${DISCIPLINE[d.discipline]}`}>
       <p class="entry-id"><span class="ref">{d.id}</span> <span class="tech">{d.date ? fmtDate(d.date) : 'Not started'}</span> <span class="tech">{DISCIPLINE[d.discipline]}</span> <Status value={d.status} /></p>
+      <div class="cols">
+      <div>
       <h1 id="h" class="page-h">{d.title}</h1>
       {d.objective && <section class="block"><h2 class="block-h">Objective</h2><p class="read">{d.objective}</p></section>}
       {d.components?.length && (
@@ -33,6 +35,20 @@ const lists = [['Problems', d.problems], ['Learnings', d.learnings], ['Next step
       {lists.map(([h, items]) => <section class="block"><h2 class="block-h">{h}</h2><ul class="read">{items.map((t) => <li>{t}</li>)}</ul></section>)}
       {d.status === 'planned' && !hasBody && <p class="note block">This experiment is planned and has not started. It will gain an objective, a parts list, a log, measurements and photos as the work happens.</p>}
       {d.updated && <p class="rev tech">Revision: updated {fmtDate(d.updated)}</p>}
+      </div>
+      {!hasBody && (
+        <figure class="fig-pending">
+          <svg viewBox="0 0 320 200" aria-hidden="true">
+            <defs><pattern id="hatch-pending" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V8" stroke="currentColor" stroke-width="1" /></pattern></defs>
+            <rect x="0.5" y="0.5" width="319" height="199" fill="url(#hatch-pending)" class="hatch" />
+            <g fill="none" stroke="currentColor" class="crop"><path d="M0.5,18 V0.5 H18 M302,0.5 H319.5 V18 M319.5,182 V199.5 H302 M18,199.5 H0.5 V182" /></g>
+            <rect x="96" y="84" width="128" height="32" class="tag" />
+            <text x="160" y="104" text-anchor="middle" class="tag-t">NO DRAWING YET</text>
+          </svg>
+          <figcaption><span class="ref">Fig. 1</span> Reserved for the setup diagram, added when the experiment starts.</figcaption>
+        </figure>
+      )}
+      </div>
       <nav class="pager" aria-label="Other lab entries">
         {newer ? <a href={`/lab/${newer.id}`}>← {newer.data.id}</a> : <span></span>}
         <a href="/lab">Lab log</a>
@@ -45,6 +61,15 @@ const lists = [['Problems', d.problems], ['Learnings', d.learnings], ['Next step
   .entry-id { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 0.875rem; margin-bottom: 10px; color: var(--soft); }
   .entry-id .ref { color: var(--ink); }
   .page-h { font-size: clamp(2rem, 4.6vw, 3.4rem); max-width: 22ch; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+  .fig-pending { margin-top: 6px; color: var(--rule); }
+  .fig-pending svg { width: 100%; height: auto; display: block; background: var(--paper); }
+  .fig-pending .crop { stroke: var(--line); stroke-width: 1.5; }
+  .fig-pending .tag { fill: var(--paper); stroke: var(--line); }
+  .fig-pending .tag-t { font: 400 10px var(--f-tech); letter-spacing: 0.12em; fill: var(--note); }
+  .fig-pending figcaption { margin-top: 8px; font: 400 0.8125rem/1.45 var(--f-tech); color: var(--soft); }
+  .fig-pending .ref { color: var(--ink); font-weight: 700; margin-right: 6px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
   .block { margin-top: calc(var(--u) * 5); }
   .block-h { font-size: 1.125rem; margin-bottom: 10px; }
   .bom { max-width: 720px; }

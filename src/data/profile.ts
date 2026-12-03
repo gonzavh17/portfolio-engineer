@@ -11,6 +11,13 @@ export const profile = {
     'Outside work I build open-source tools for AI agents, and I am starting a lab notebook of hands-on experiments in radio, networks, mobile operating systems and infrastructure.',
     'I am interested in complex systems, electronics, computing, motorsport and aerospace engineering.',
   ],
+  // Facts from the owner's CV (public). Rendered as the About page's spec table.
+  facts: [
+    ['Role', 'Full Stack Developer · TREND Ingeniería'],
+    ['Studies', 'Systems Engineering · UTN (in progress)'],
+    ['Based in', 'Buenos Aires, Argentina'],
+    ['Languages', 'Spanish (native) · English (technical)'],
+  ] as [string, string][],
   links: {
     github: 'https://github.com/gonzavh17' as string | null,
     linkedin: 'https://www.linkedin.com/in/gonzaloasis/' as string | null,

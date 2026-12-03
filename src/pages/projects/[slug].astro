@@ -27,7 +27,7 @@ const rows = [
   <div class="sheets">
     <Sheet labelledby="h" title={`${d.id} · ${d.title}`}>
       <p class="entry-id"><span class="ref">{d.id}</span> <Status value={d.status} /></p>
-      <h1 id="h" class="page-h">{d.title}</h1>
+      <h1 id="h" class="page-h"><span style={`view-transition-name: t-${entry.id}`}>{d.title}</span></h1>
       <p class="summary">{d.summary}</p>
       <div class="cols">
         <div class="main">
@@ -39,7 +39,7 @@ const rows = [
         </table>
         {hasBody ? <div class="prose"><Content /></div> : <p class="note gap">The full write-up (problem, approach, technical decisions and screenshots) has not been published yet.</p>}
         </div>
-        {d.sketch && <figure class="fig"><ProjectSketch kind={d.sketch} /><figcaption><span class="ref">Fig. 1</span> Concept sketch from the summary above, to be replaced by the real architecture.</figcaption></figure>}
+        {d.sketch && <figure class="fig"><div style={`view-transition-name: fig-${entry.id}`}><ProjectSketch kind={d.sketch} loop /></div><figcaption><span class="ref">Fig. 1</span> Concept sketch from the summary above, to be replaced by the real architecture.</figcaption></figure>}
       </div>
       <nav class="pager" aria-label="Other projects">
         {prev ? <a href={`/projects/${prev.id}`}>← {prev.data.title}</a> : <span></span>}
@@ -55,7 +55,7 @@ const rows = [
   .summary { margin-top: 12px; font-size: clamp(1.125rem, 1.6vw, 1.35rem); max-width: 50ch; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); margin-top: calc(var(--u) * 3); align-items: start; }
   /* Keep the whole sheet within one screen on desktop: the sketch yields height first. */
-  .fig :global(.sketch) { max-height: 34vh; }
+  .fig :global(.sketch svg) { max-height: 34vh; }
   .fig figcaption { margin-top: 8px; font: 400 0.8125rem/1.45 var(--f-tech); color: var(--soft); }
   .fig .ref { color: var(--ink); font-weight: 700; margin-right: 6px; }
   .gap { margin-top: calc(var(--u) * 4); }

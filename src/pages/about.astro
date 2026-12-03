@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sheet from '../components/Sheet.astro';
+import ProjectSketch from '../components/ProjectSketch.astro';
 import { profile } from '../data/profile';
 ---
 <BaseLayout title="About" current="/about" description={`About ${profile.name}: ${profile.profileLine}.`}>
@@ -13,16 +14,30 @@ import { profile } from '../data/profile';
           <p class="profile tech">{profile.profileLine}</p>
           {profile.about.map((p) => <p class="read para">{p}</p>)}
         </div>
+        <aside class="side" aria-label="Profile">
+          <table class="spec">
+            {profile.facts.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+          </table>
+          <figure class="fig sketch-host">
+            <ProjectSketch kind="scope" loop />
+            <figcaption><span class="ref">Fig. 1</span> Scope of interest: how complex systems work, from electronics and signals to networks and software.</figcaption>
+          </figure>
+        </aside>
       </div>
     </Sheet>
   </div>
 </BaseLayout>
 <style>
-  .about { display: grid; gap: clamp(20px, 4vw, 56px); align-items: start; }
-  .about--photo { grid-template-columns: minmax(150px, 260px) 1fr; }
+  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+  .about--photo { grid-template-columns: minmax(150px, 260px) 1fr 1fr; }
   .about img { width: 100%; height: auto; border: 1px solid var(--line); }
   .page-h { font-size: clamp(2.25rem, 5vw, 3.75rem); }
   .profile { margin: 12px 0 calc(var(--u) * 3); font-size: 1.125rem; color: var(--soft); }
   .para + .para { margin-top: 1em; }
-  @media (max-width: 640px) { .about--photo { grid-template-columns: 1fr; } }
+  .side { padding-top: clamp(0px, 6vw, 96px); display: grid; gap: calc(var(--u) * 5); }
+  .side .spec { max-width: none; }
+  .side .spec tr:last-child > * { border-bottom: 1px solid var(--rule); }
+  .fig figcaption { margin-top: 8px; font: 400 0.8125rem/1.45 var(--f-tech); color: var(--soft); max-width: 52ch; }
+  .fig .ref { color: var(--ink); font-weight: 700; margin-right: 6px; }
+  @media (max-width: 900px) { .about, .about--photo { grid-template-columns: 1fr; } .side { padding-top: 0; } }
 </style>

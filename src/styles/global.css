@@ -139,3 +139,56 @@
     .grid-table.stack .title-cell { grid-column: 1 / -1; grid-row: 2; }
   }
 }
+
+/* ───────── Motion and interaction (one system for the whole drawing set) ─────────
+   Everything here is progressive: without JS or with reduced motion, sheets render
+   complete and static. The script lives at the end of BaseLayout. */
+@layer components {
+  /* tables: the whole row is the link; a mark at the row's edge answers the pointer */
+  .grid-table tbody tr { position: relative; }
+  .grid-table .title-cell a::after { content: ''; position: absolute; inset: 0; }
+  .grid-table tbody tr { transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .grid-table tbody tr:has(.title-cell a):hover { background: var(--paper); box-shadow: inset 3px 0 0 var(--mark); }
+  }
+  .grid-table tbody tr:has(.title-cell a:focus-visible) { box-shadow: inset 3px 0 0 var(--mark); }
+
+  /* status "Current": a steady indicator (static: nothing here is live data) */
+  .status--current { display: inline-flex; align-items: center; gap: 6px; }
+  .status--current::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* zone strip: the zone under the pointer is called out, like a drawing reference (A–F) */
+  .zones span { transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+  .zones span.on { color: var(--mark); background: color-mix(in srgb, var(--mark) 9%, transparent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* a sheet is "plotted" when it first enters the view: zone letters, then the title block */
+  html.js .sheet .zones span { transition: opacity 360ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+  html.js .sheet:not(.is-in) .zones span { opacity: 0; }
+  html.js .sheet .zones span:nth-child(2) { transition-delay: 50ms, 0ms, 0ms; }
+  html.js .sheet .zones span:nth-child(3) { transition-delay: 100ms, 0ms, 0ms; }
+  html.js .sheet .zones span:nth-child(4) { transition-delay: 150ms, 0ms, 0ms; }
+  html.js .sheet .zones span:nth-child(5) { transition-delay: 200ms, 0ms, 0ms; }
+  html.js .sheet .zones span:nth-child(6) { transition-delay: 250ms, 0ms, 0ms; }
+  html.js .sheet .title-block { transition: clip-path 600ms var(--ease-out) 320ms; }
+  html.js .sheet:not(.is-in) .title-block { clip-path: inset(0 0 0 100%); }
+
+  /* sheets below the fold: their content rises in once, in reading order */
+  html.js .sheet.will-reveal > :not(.zones):not(.title-block) {
+    transition: opacity 520ms var(--ease-out), transform 640ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms + 60ms);
+  }
+  html.js .sheet.will-reveal:not(.is-in) > :not(.zones):not(.title-block) { opacity: 0; transform: translateY(14px); }
+
+  /* page to page: a short crossfade; a project's title and sketch travel from list to sheet */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease-out); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+  .site-head { view-transition-name: site-head; }
+
+  /* theme switch: the sheet is redrawn top to bottom, like a plotter pass */
+  html.theme-switch::view-transition-old(root) { animation: none; }
+  html.theme-switch::view-transition-new(root) { animation: plot-pass 520ms var(--ease-out); }
+  @keyframes plot-pass { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+}

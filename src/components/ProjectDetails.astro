@@ -7,10 +7,10 @@ const H = level;
 ---
 <div class="details">
   {items.map((p, i) => (
-    <article class:list={['detail', i === 0 && 'detail--lg']}>
-      {p.data.sketch && <ProjectSketch kind={p.data.sketch} />}
+    <article class:list={['detail', 'sketch-host', i === 0 && 'detail--lg']}>
+      {p.data.sketch && <div style={`view-transition-name: fig-${p.id}`}><ProjectSketch kind={p.data.sketch} /></div>}
       <p class="detail-label"><span class="ref">Detail {p.data.id}</span> concept sketch</p>
-      <H class="name"><a href={`/projects/${p.id}`}>{p.data.title}</a></H>
+      <H class="name"><a href={`/projects/${p.id}`} style={`view-transition-name: t-${p.id}`}>{p.data.title}</a></H>
       <p class="read">{p.data.summary}</p>
     </article>
   ))}
